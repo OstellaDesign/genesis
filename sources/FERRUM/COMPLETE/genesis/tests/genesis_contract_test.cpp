@@ -1,0 +1,28 @@
+#include "genesis_engine.h"
+#include <QCoreApplication>
+#include <algorithm>
+#include <cstdio>
+#define CHECK(x) do { if (!(x)) { std::fprintf(stderr,"FAIL line %d: %s\n",__LINE__,#x); return 1; } } while(0)
+int main(int argc,char** argv) {
+    QCoreApplication app(argc,argv);
+    genesis::Simulation sim;
+    sim.setGridSize(9,8); sim.setRule(genesis::Rule::RULE_90); sim.setSeed(genesis::Seed::SINGLE_CELL);
+    sim.step();
+    for(int x=0;x<9;++x) CHECK(sim.grid()[9+x]==(x==3 || x==5));
+    sim.step();
+    for(int x=0;x<9;++x) CHECK(sim.grid()[18+x]==(x==2 || x==6));
+    for(int n=0;n<20;++n) sim.step();
+    CHECK(sim.grid().size()==72 && sim.generation()==22);
+    sim.setRule(genesis::Rule::LIFE); sim.setSeed(genesis::Seed::SINGLE_CELL); sim.step();
+    CHECK(std::count(sim.grid().begin(),sim.grid().end(),1)==0);
+    sim.setRule(genesis::Rule::BRIANS_BRAIN); sim.setSeed(genesis::Seed::SINGLE_CELL);
+    sim.step(); CHECK(std::count(sim.grid().begin(),sim.grid().end(),2)==1);
+    sim.step(); CHECK(std::count(sim.grid().begin(),sim.grid().end(),2)==0);
+    for(auto rule:{genesis::Rule::LS_KOCH_SNOWFLAKE,genesis::Rule::RD_CORAL,genesis::Rule::DLA_CENTER}) {
+        sim.setGridSize(32,24); sim.setRule(rule); sim.reset(); sim.step();
+        CHECK(sim.grid().size()==768 && sim.generation()==1);
+        sim.setGridSize(16,12); sim.reset(); sim.step();
+        CHECK(sim.grid().size()==192);
+    }
+    std::puts("PASS: Rule 90 reference rows, Life death, Brian states, family resize/reset");
+}
