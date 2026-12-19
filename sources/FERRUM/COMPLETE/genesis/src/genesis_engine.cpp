@@ -95,8 +95,6 @@ static int wolframRuleNumber(Rule r) {
 
 Simulation::Simulation() {
     setGridSize(320, 200);
-    setRule(Rule::LIFE);
-    reset();
 }
 
 void Simulation::setRule(Rule r) {
@@ -110,10 +108,9 @@ void Simulation::setGridSize(int w, int h) {
     h = std::max(4, h);
     if (w == m_w && h == m_h) return;
     m_w = w; m_h = h;
-    m_grid.assign(static_cast<size_t>(w) * h, 0);
-    m_scratch.assign(static_cast<size_t>(w) * h, 0);
-    m_gen = 0;
-    m_row1d = 0;
+    m_grid.resize(static_cast<size_t>(w) * h);
+    m_scratch.resize(m_grid.size());
+    reset();
 }
 
 void Simulation::setSeed(Seed s, quint64 salt) {

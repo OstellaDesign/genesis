@@ -4,14 +4,14 @@ GENESIS is a portable Windows studio for watching patterns grow from simple rule
 
 ![Genesis Studio with Game of Life controls beside a field of green cells.](docs/genesis-life.png)
 
-Conway's Game of Life at generation zero on a 200 × 200 grid.
+Conway's Game of Life at generation zero on a 200 × 200 grid, shown in an earlier preview.
 
 ## Run on Windows
 
 [Download GENESIS for Windows x64](https://github.com/OstellaDesign/genesis/releases/download/v0.1.0/genesis.exe). Open the unsigned `genesis.exe` from a writable folder and press **1** to enter the studio.
 
 - Choose a **Rule** and try a different starting pattern under **Seed**.
-- Adjust the **Speed** and **Grid** sliders. Press **Space** to play or pause, **N** to advance one step, or **R** to reseed.
+- Adjust the **Speed** and **Grid** sliders. Changing grid dimensions restarts the current rule at the new size. Press **Space** to play or pause, **N** to advance one step, or **R** to reseed.
 - Press **F11** for full screen or **Ctrl+B** to show or hide the sidebar.
 
 [Release notes, source archives, and checksums](https://github.com/OstellaDesign/genesis/releases/tag/v0.1.0)
@@ -20,7 +20,7 @@ Conway's Game of Life at generation zero on a 200 × 200 grid.
 
 ![Genesis Studio showing generations of Rule 30 building a green triangular pattern from a single cell.](docs/genesis-rule-30.png)
 
-Rule 30 at generation 111 after starting from a single cell.
+Rule 30 at generation 111 after starting from a single cell, shown in an earlier preview.
 
 ## Build from source
 
