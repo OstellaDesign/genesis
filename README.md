@@ -4,7 +4,7 @@ GENESIS is a portable Windows studio for watching patterns grow from simple rule
 
 ![Genesis Studio with Game of Life controls beside a field of green cells.](docs/genesis-life.png)
 
-Conway's Game of Life at generation zero on a 200 × 200 grid, shown in an earlier preview.
+Conway's Game of Life with the Random Sparse seed reapplied immediately after resizing to 373 × 373.
 
 ## Run on Windows
 
@@ -20,7 +20,7 @@ Conway's Game of Life at generation zero on a 200 × 200 grid, shown in an earli
 
 ![Genesis Studio showing generations of Rule 30 building a green triangular pattern from a single cell.](docs/genesis-rule-30.png)
 
-Rule 30 at generation 111 after starting from a single cell, shown in an earlier preview.
+Rule 30 at generation 106, grown from a single cell after resizing.
 
 ## Build from source
 
