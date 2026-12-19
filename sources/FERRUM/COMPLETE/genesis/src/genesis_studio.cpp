@@ -191,7 +191,7 @@ void GenesisStudio::buildSidebar(QVBoxLayout *lay, const QColor &c1, const QColo
         "letter-spacing: 0.5px; color: %1; background: transparent;"
     ).arg(toHex(Palette::PRUINA));
     const QString valCss = QString(
-        "font-family: 'JetBrains Mono', monospace; font-size: 12px;"
+        "font-family: 'JetBrains Mono', 'Consolas', monospace; font-size: 12px;"
         "color: %1; background: transparent;"
     ).arg(toHex(Palette::PRUINA));
 
@@ -236,7 +236,7 @@ void GenesisStudio::buildSidebar(QVBoxLayout *lay, const QColor &c1, const QColo
     m_metaLabel->setTextInteractionFlags(Qt::TextSelectableByMouse);
     m_metaLabel->setAlignment(Qt::AlignTop | Qt::AlignLeft);
     m_metaLabel->setStyleSheet(QString(
-        "font-family: 'JetBrains Mono', monospace; font-size: 11px;"
+        "font-family: 'JetBrains Mono', 'Consolas', monospace; font-size: 11px;"
         "color: %1; background: transparent;"
     ).arg(toHex(Palette::PRUINA)));
     lay->addWidget(m_metaLabel);
@@ -414,7 +414,7 @@ void GenesisStudio::keyPressEvent(QKeyEvent *event) {
     }
     if (k == Qt::Key_X && !(event->modifiers() & Qt::ControlModifier)) { close(); return; }
     if (k == Qt::Key_F || k == Qt::Key_F11) {
-        if (isFullScreen()) showNormal(); else showFullScreen();
+        if (isMaximized()) showNormal(); else showMaximized();
         return;
     }
     if (k == Qt::Key_Space) { togglePlay(); return; }
