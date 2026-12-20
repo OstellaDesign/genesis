@@ -2,6 +2,8 @@
 
 GENESIS is a portable Windows studio for watching patterns grow from simple rules. Explore Conway's Game of Life, elementary cellular automata, L-systems, Gray–Scott reaction–diffusion, and diffusion-limited aggregation. Play continuously or pause and advance one step to see how a pattern changes.
 
+[Watch Genesis in action](https://ostella.design/applications/genesis/)
+
 ![Genesis Studio with Game of Life controls beside a field of green cells.](docs/genesis-life.png)
 
 Conway's Game of Life with the Random Sparse seed reapplied immediately after resizing to 373 × 373.
@@ -21,7 +23,7 @@ Conway's Game of Life with the Random Sparse seed reapplied immediately after re
 
 ![Genesis Studio showing generations of Rule 30 building a green triangular pattern from a single cell.](docs/genesis-rule-30.png)
 
-Rule 30 at generation 106, grown from a single cell after resizing.
+A single cell grows into the triangular pattern of Rule 30. Each row is one generation.
 
 ## Build from source
 
