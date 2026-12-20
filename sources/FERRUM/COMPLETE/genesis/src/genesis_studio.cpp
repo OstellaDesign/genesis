@@ -5,6 +5,7 @@
  */
 
 #include "genesis_studio.h"
+#include "armistice/armistice_export_notice.h"
 
 #include "armistice/armistice_anim.h"
 #include "armistice/armistice_bootstrap.h"
@@ -16,6 +17,9 @@
 #include <QDateTime>
 #include <QDir>
 #include <QFileDialog>
+#include "armistice/armistice_paths.h"
+#include <QSaveFile>
+#include <QRegularExpression>
 #include <QFrame>
 #include <QHBoxLayout>
 #include <QKeyEvent>
@@ -273,6 +277,13 @@ void GenesisStudio::buildSidebar(QVBoxLayout *lay, const QColor &c1, const QColo
     connect(m_stepBtn, &QPushButton::clicked, this, &GenesisStudio::stepOnce);
     m_resetBtn = transportButton(tr("Reseed"), tr("Restart the current rule and seed (R)"));
     connect(m_resetBtn, &QPushButton::clicked, this, &GenesisStudio::resetSim);
+    auto *save = new QPushButton(tr("Export PNG"));
+    save->setToolTip(tr("Export the current generation (Ctrl+E)"));
+    save->setMinimumHeight(32);
+    save->setStyleSheet(m_stepBtn->styleSheet());
+    save->setCursor(Qt::PointingHandCursor);
+    connect(save, &QPushButton::clicked, this, &GenesisStudio::exportPng);
+    lay->addWidget(save);
     auto* help = new QLabel("Space · play/pause\nN · one generation   R · reseed");
     help->setWordWrap(true);
     help->setStyleSheet(QString("color:%1;font-family:%2;font-size:11px;")
@@ -349,6 +360,27 @@ void GenesisStudio::onGridSizeChanged(int value) {
     updateMeta();
 }
 
+void GenesisStudio::exportPng() {
+    const QImage frame = m_canvas->snapshot();
+    if (frame.isNull()) return;
+    const auto dir = Armistice::Paths::exportPath(QStringLiteral("CANON/MATERIA/APP/GENESIS"));
+    const auto name = genesis::ruleName(m_sim.rule()).toUpper().replace(QRegularExpression("[^A-Z0-9]+"), "_");
+    const auto path = QDir(dir).filePath(QString("GENESIS_%1_G%2_%3.png")
+        .arg(name).arg(m_sim.generation()).arg(Armistice::exportStamp()));
+    QSaveFile output(path);
+    // Keep cell edges exact by using an integer number of pixels per cell.
+    const int multiple = qMax(1, 2048 / qMax(frame.width(), frame.height()));
+    if (!dir.isEmpty() && QDir().mkpath(dir) && output.open(QIODevice::WriteOnly)
+        && frame.scaled(frame.size()*multiple, Qt::IgnoreAspectRatio, Qt::FastTransformation)
+            .save(&output, "PNG") && output.commit()) {
+        Armistice::showExportNotice(this, path);
+    } else {
+        auto *message = new Toast(this);
+        message->show(tr("Could not save the current generation"));
+        QTimer::singleShot(3500, message, &QObject::deleteLater);
+    }
+}
+
 void GenesisStudio::togglePlay() {
     m_playing = !m_playing;
     if (m_playing) {
@@ -405,8 +437,14 @@ void GenesisStudio::closeEvent(QCloseEvent *event) {
 }
 
 void GenesisStudio::keyPressEvent(QKeyEvent *event) {
+    if (event->key() == Qt::Key_E && event->modifiers() == Qt::ControlModifier) {
+        if (!event->isAutoRepeat()) exportPng();
+        return;
+    }
     const int k = event->key();
     if (k == Qt::Key_Escape) {
+        if (event->isAutoRepeat()) return;
+        if (m_playing) { togglePlay(); return; }
         const qint64 now = QDateTime::currentMSecsSinceEpoch();
         if (now - m_lastEscTime < 500) { close(); return; }
         m_lastEscTime = now;

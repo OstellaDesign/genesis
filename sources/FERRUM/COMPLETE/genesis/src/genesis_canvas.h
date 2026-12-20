@@ -22,6 +22,7 @@ public:
 
     void setSimulation(genesis::Simulation *sim);
     void setAccent(const QColor &c1, const QColor &c2);
+    QImage snapshot() const { return m_image; }
     void refresh();   /* re-read grid, repaint */
 
 protected:

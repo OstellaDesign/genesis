@@ -120,6 +120,10 @@ void Simulation::setSeed(Seed s, quint64 salt) {
 }
 
 void Simulation::reset() {
+    if (m_salt) {
+        std::seed_seq sequence{quint32(m_salt), quint32(m_salt >> 32)};
+        m_seeded.seed(sequence);
+    }
     std::fill(m_grid.begin(), m_grid.end(), 0);
     std::fill(m_scratch.begin(), m_scratch.end(), 0);
     m_gen = 0;
@@ -162,17 +166,17 @@ void Simulation::reset() {
             for (int x = m_w / 4; x < 3 * m_w / 4; ++x) setCell(x, 0, 1);
             break;
         case Seed::RANDOM_SPARSE: {
-            auto *rng = QRandomGenerator::global();
+            auto *rng = m_salt ? &m_seeded : QRandomGenerator::global();
             for (int x = 0; x < m_w; ++x) setCell(x, 0, (rng->generate() & 15) == 0 ? 1 : 0);
         } break;
         case Seed::RANDOM_DENSE: {
-            auto *rng = QRandomGenerator::global();
+            auto *rng = m_salt ? &m_seeded : QRandomGenerator::global();
             for (int x = 0; x < m_w; ++x) setCell(x, 0, (rng->generate() & 1));
         } break;
         }
         m_row1d = 1;   /* next step writes row 1 */
     } else {
-        auto *rng = QRandomGenerator::global();
+        auto *rng = m_salt ? &m_seeded : QRandomGenerator::global();
         switch (m_seed) {
         case Seed::SINGLE_CELL:
             setCell(cx, cy, 1);
@@ -518,7 +522,7 @@ void Simulation::initRD() {
     const int cx = m_w / 2;
     const int cy = m_h / 2;
     const int R  = std::max(6, std::min(m_w, m_h) / 12);
-    auto *rng = QRandomGenerator::global();
+    auto *rng = m_salt ? &m_seeded : QRandomGenerator::global();
     for (int y = cy - R; y <= cy + R; ++y) {
         for (int x = cx - R; x <= cx + R; ++x) {
             if (x < 0 || x >= m_w || y < 0 || y >= m_h) continue;
@@ -624,7 +628,7 @@ void Simulation::initDLA() {
 
 void Simulation::stepDLA() {
     const int W = m_w, H = m_h;
-    auto *rng = QRandomGenerator::global();
+    auto *rng = m_salt ? &m_seeded : QRandomGenerator::global();
     const int cx = W / 2, cy = H / 2;
 
     auto at = [&](int x, int y) {

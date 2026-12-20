@@ -38,5 +38,15 @@ int main(int argc,char** argv) {
         CHECK(sim.grid().size()==192 && sim.generation()==1);
         CHECK(std::any_of(sim.grid().begin(),sim.grid().end(),[](uint8_t cell){return cell!=0;}));
     }
+    sim.setGridSize(96,96);
+    sim.setRule(genesis::Rule::RD_CORAL);
+    sim.setSeed(genesis::Seed::SINGLE_CELL, 459);
+    sim.step();
+    const auto seeded = sim.grid();
+    sim.reset(); sim.step();
+    CHECK(seeded == sim.grid());
+    sim.setSeed(genesis::Seed::SINGLE_CELL, 460);
+    sim.step();
+    CHECK(seeded != sim.grid());
     std::puts("PASS: Rule 90 reference rows, Life death, Brian states, family resize/reset");
 }

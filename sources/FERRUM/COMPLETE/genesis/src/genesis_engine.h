@@ -20,6 +20,7 @@
  */
 
 #include <QString>
+#include <QRandomGenerator>
 #include <cstdint>
 #include <vector>
 
@@ -119,6 +120,7 @@ private:
     int      m_gen = 0;
     Seed     m_seed = Seed::RANDOM_SPARSE;
     quint64  m_salt = 0;
+    QRandomGenerator m_seeded;
 
     /* Grid encoding:
         0       = dead / background

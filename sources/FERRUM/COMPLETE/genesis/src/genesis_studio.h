@@ -32,6 +32,7 @@ private slots:
     void onSeedChanged(const QString &displayName);
     void onSpeedChanged(int value);
     void onGridSizeChanged(int value);
+    void exportPng();
     void togglePlay();
     void resetSim();
     void stepOnce();
