@@ -4,6 +4,8 @@
  * ARMISTICE Protocol // PHOENIX // GENESIS
  */
 
+#include "armistice/armistice_widgets.h"
+#include "armistice/armistice_png.h"
 #include "genesis_studio.h"
 #include "armistice/armistice_export_notice.h"
 
@@ -18,7 +20,6 @@
 #include <QDir>
 #include <QFileDialog>
 #include "armistice/armistice_paths.h"
-#include <QSaveFile>
 #include <QRegularExpression>
 #include <QFrame>
 #include <QHBoxLayout>
@@ -41,7 +42,7 @@ GenesisStudio::GenesisStudio(QWidget *parent)
 {
     setWindowTitle("GENESIS // Grid Evolution");
     applyWindowPreset(this, WindowPreset::Canvas);
-    armisticeFramelessSetup(this);
+    armisticeFramelessSetup(this, WindowKey::CloseX | WindowKey::Maximize);
     setStatusBar(nullptr);
     setAttribute(Qt::WA_TranslucentBackground, false);
 
@@ -53,16 +54,6 @@ GenesisStudio::GenesisStudio(QWidget *parent)
 
     m_titleBar = new ArmisticeTitleBar(this, "GENESIS", IDENTITY_LAT);
     rootLayout->addWidget(m_titleBar);
-    connect(m_titleBar, &ArmisticeTitleBar::minimizeClicked, this, [this]() {
-        ArmisticeAnim::minimize(this);
-    });
-    connect(m_titleBar, &ArmisticeTitleBar::maximizeClicked, this, [this]() {
-        if (isMaximized()) ArmisticeAnim::unmaximize(this);
-        else               ArmisticeAnim::maximize(this);
-    });
-    connect(m_titleBar, &ArmisticeTitleBar::closeClicked, this, [this]() {
-        ArmisticeAnim::closeFade(this);   // fade-to-void, mirror of minimize
-    });
 
     auto *content = new QWidget;
     auto *contentLayout = new QHBoxLayout(content);
@@ -201,26 +192,16 @@ void GenesisStudio::buildSidebar(QVBoxLayout *lay, const QColor &c1, const QColo
 
     auto addRow = [&](const QString &keyText, int lo, int hi, int init,
                       QSlider *&slider, QLabel *&valLbl, const QString &initText) {
-        QWidget *row = new QWidget;
-        row->setStyleSheet("background: transparent;");
-        auto *rl = new QHBoxLayout(row);
-        rl->setContentsMargins(0, 0, 0, 0);
-        rl->setSpacing(8);
         QLabel *k = new QLabel(keyText);
         k->setMinimumWidth(48);
         k->setStyleSheet(keyCss);
         slider = new QSlider(Qt::Horizontal);
         slider->setRange(lo, hi);
         slider->setValue(init);
-        slider->setAccessibleName(keyText);
         slider->setStyleSheet(sliderCss);
         valLbl = new QLabel(initText);
-        valLbl->setMinimumWidth(48);
-        valLbl->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
         valLbl->setStyleSheet(valCss);
-        rl->addWidget(k);
-        rl->addWidget(slider, 1);
-        rl->addWidget(valLbl);
+        auto *row = Armistice::SliderRow::readout(slider, valLbl, 48, k);
         lay->addWidget(row);
     };
 
@@ -367,12 +348,11 @@ void GenesisStudio::exportPng() {
     const auto name = genesis::ruleName(m_sim.rule()).toUpper().replace(QRegularExpression("[^A-Z0-9]+"), "_");
     const auto path = QDir(dir).filePath(QString("GENESIS_%1_G%2_%3.png")
         .arg(name).arg(m_sim.generation()).arg(Armistice::exportStamp()));
-    QSaveFile output(path);
     // Keep cell edges exact by using an integer number of pixels per cell.
     const int multiple = qMax(1, 2048 / qMax(frame.width(), frame.height()));
-    if (!dir.isEmpty() && QDir().mkpath(dir) && output.open(QIODevice::WriteOnly)
-        && frame.scaled(frame.size()*multiple, Qt::IgnoreAspectRatio, Qt::FastTransformation)
-            .save(&output, "PNG") && output.commit()) {
+    if (!dir.isEmpty() && QDir().mkpath(dir)
+        && Armistice::savePngAtomic(frame.scaled(frame.size()*multiple,
+            Qt::IgnoreAspectRatio, Qt::FastTransformation), path)) {
         Armistice::showExportNotice(this, path);
     } else {
         auto *message = new Toast(this);
@@ -445,14 +425,7 @@ void GenesisStudio::keyPressEvent(QKeyEvent *event) {
     if (k == Qt::Key_Escape) {
         if (event->isAutoRepeat()) return;
         if (m_playing) { togglePlay(); return; }
-        const qint64 now = QDateTime::currentMSecsSinceEpoch();
-        if (now - m_lastEscTime < 500) { close(); return; }
-        m_lastEscTime = now;
-        return;
-    }
-    if (k == Qt::Key_X && !(event->modifiers() & Qt::ControlModifier)) { close(); return; }
-    if (k == Qt::Key_F || k == Qt::Key_F11) {
-        if (isMaximized()) showNormal(); else showMaximized();
+        Armistice::confirmEscape(this, event);
         return;
     }
     if (k == Qt::Key_Space) { togglePlay(); return; }

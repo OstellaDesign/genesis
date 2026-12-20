@@ -210,6 +210,15 @@ namespace SliderInk {
 /* A thin track, neutral grip, and accent fill. High Contrast uses native controls. */
 QString sliderCss(const QColor& accent);
 
+enum class LabelRole { Body, MonoStat, Caption };
+QString labelCss(LabelRole role, const QColor& color, int pixels = 11,
+                 int weight = 700, double tracking = 2.0);
+
+enum class SegmentStyle { Outline, Tinted };
+QString segmentedButtonCss(const QColor& accent, const QString& focus, bool primary,
+                           SegmentStyle style = SegmentStyle::Outline);
+
+
 /* Canonical fleet QLineEdit. inputCss = transparent underlined param-value input
  * (value shown in the identity accent; pairs with sliderCss rows). textFieldCss
  * = boxed text field (SERAPH ground, accent focus border). Use these instead of

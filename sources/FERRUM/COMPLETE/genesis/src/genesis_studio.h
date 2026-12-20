@@ -68,5 +68,4 @@ private:
     int                  m_gridSize = 200;
 
     int    m_escCount = 0;
-    qint64 m_lastEscTime = 0;
 };

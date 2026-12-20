@@ -52,12 +52,8 @@ int main(int argc, char *argv[]) {
     app.setStyleSheet(Armistice::mundaneCss());
     Armistice::Logger::init("GENESIS");
 
-    auto *launcher = new GenesisLauncher;
-    QObject::connect(launcher, &ArmisticeLauncher::launched,
-                     [](const QString &) {
-        auto *studio = new GenesisStudio;
-        studio->show();
+    GenesisLauncher launcher;
+    return Armistice::runApp(launcher, [](const QString&) {
+        return new GenesisStudio;
     });
-    launcher->show();
-    return app.exec();
 }
