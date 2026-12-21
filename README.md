@@ -1,4 +1,4 @@
-<a href="https://github.com/OstellaDesign/OstellaDesign/blob/main/gradus/phoenix.md"><img src="https://raw.githubusercontent.com/OstellaDesign/OstellaDesign/main/assets/gradus/phoenix.png" width="72" height="72" alt="PHOENIX · The Phoenix" align="right"></a>
+<a href="https://github.com/OstellaDesign/OstellaDesign/blob/main/gradus/phoenix.md"><img src="assets/genesis.png" width="72" height="72" alt="Genesis app icon" align="right"></a>
 
 # GENESIS
 
